@@ -328,6 +328,7 @@ test('connect accepts an alternate X React root ID without modifying requests',a
 test('connect waits for an X React mount instead of failing at stage=root',async()=>{
   const page=mockPage({delayedRoot:true}),pending=page.run({kind:'connect'});
   assert.equal(page.requests.length,0);
+  await new Promise<void>(resolve=>setTimeout(resolve,25));
   page.mountRoot();
   const result=await pending;
   assert.equal(result.ok,true,JSON.stringify(result));
