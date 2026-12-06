@@ -33,7 +33,7 @@ function harness(now:()=>number=()=>0){
     return Array.prototype.push.apply(this,values);
   };
   const window:Record<string,unknown>={webpackChunk_twitter_responsive_web:chunks};
-  const document={getElementById:()=>root};
+  const document={getElementById:(_id:string):unknown=>root};
   const moduleValue={exports:{} as typeof Native};
   runInNewContext(compiled,{module:moduleValue,exports:moduleValue.exports,window,document,crypto:{randomUUID:()=> 'fixture'},performance:{now}});
   return {native:moduleValue.exports,document,window,store,state,fiber,http,features,service,runtime,chunks,
