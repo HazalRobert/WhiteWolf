@@ -91,6 +91,28 @@ test('actor, root, and missing marker failures have distinct stages and zero sen
   h=harness();h.setRoot(new Proxy({},{ownKeys(){throw new Error(secret);}}));failure(h,'rootMarker');
 });
 
+test('renamed React root IDs still provide the current native client',()=>{
+  const h=harness(),renamed={__reactContainer$alternate:{current:h.fiber}};
+  h.setRoot(null);
+  h.document.getElementById=(id:string)=>id==='root'?renamed:null;
+  assert.equal(h.native.getXContext(actorId).http,h.http);
+  assert.deepEqual(h.counts(),{nativeCalls:0,thunkCalls:1});
+});
+
+test('an opaque shallow React container is found, but unrelated descendant fibers are never roots',()=>{
+  const h=harness(),container={__reactContainer$opaque:{current:h.fiber},children:[]};
+  h.setRoot(null);
+  h.document.getElementById=()=>null;
+  Object.assign(h.document,{body:{children:[{children:[container]}]}});
+  assert.equal(h.native.getXContext(actorId).http,h.http);
+  assert.deepEqual(h.counts(),{nativeCalls:0,thunkCalls:1});
+  const other=harness();
+  other.setRoot(null);
+  other.document.getElementById=()=>null;
+  Object.assign(other.document,{body:{children:[{__reactFiber$descendant:other.fiber,children:[]}]}});
+  failure(other,'root');
+});
+
 test('fiber exceptions are replaced with fixed errors without reading their messages or causes',()=>{
   const h=harness();
   Object.defineProperty(h.fiber,'memoizedProps',{get(){throw new Proxy({},{get(){throw new Error('Untrusted error property was read');}});}});
