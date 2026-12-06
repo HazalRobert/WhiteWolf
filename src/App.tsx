@@ -465,7 +465,7 @@ export default function App({ state, actions, connection }: { state: AppState; a
 
       <footer className="app-footer"><div className="author-credit"><span className="author-avatar">M<span /></span><div><span className="author-label">{tr('authorBy')}</span><a href="https://x.com/MagicalStocker" target="_blank" rel="noreferrer" dir="ltr">@MagicalStocker<ArrowUpRight size={12} /></a></div></div>
         <button className={`button button-author ${state.authorFollowed || isAuthorAccount ? 'author-followed' : ''}`} onClick={() => void actions.followAuthor()} disabled={!state.connected || state.authorFollowed || isAuthorAccount || busy || scanPaused}>{state.authorFollowed || isAuthorAccount ? <Check size={14} /> : <Heart size={14} />}{tr(isAuthorAccount ? 'authorSelf' : state.authorFollowed ? 'authorFollowed' : 'followAuthor')}</button>
-        <p className="footer-note">{tr('freeFooter')}<span className="footer-version" dir="ltr">WhiteWolf · v1.3</span></p>
+        <p className="footer-note">{tr('freeFooter')}<span className="footer-version" dir="ltr">WhiteWolf · v1.3.1</span></p>
       </footer>
 
       {tabChoices.length > 0 && <Modal title={tr('chooseXTab')} onClose={cancelSelection} closeLabel={tr('close')}>

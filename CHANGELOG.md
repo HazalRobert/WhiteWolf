@@ -1,3 +1,20 @@
+# WhiteWolf 1.3.1 — 2026-12-06
+
+Connection compatibility patch for Windows and Mac Chrome.
+
+- Support alternate React container IDs and a bounded, shallow search for actual React container markers when the canonical root is unavailable.
+- Wait briefly for late React mounting; retry only root discovery, with session and account validation before every attempt. No request or mutation is retried.
+- Preserve diagnostic stages, reject conflicting stores and retain all existing identity, proof and write protections.
+- Add regression coverage for renamed/opaque roots, unrelated descendant fibers, conflicting stores, delayed mount and account changes.
+
+Verification is performed by the repository's connection-fix CI workflow (unit tests, type checking, production build and isolated Chrome checks). This is not a claim of real X account verification. Download: [Windows](https://github.com/HazalRobert/WhiteWolf/releases/download/v1.3.1/WhiteWolf-1.3.1-Windows-Chrome.zip) · [Mac](https://github.com/HazalRobert/WhiteWolf/releases/download/v1.3.1/WhiteWolf-1.3.1-Mac-Chrome.zip) · [SHA-256](https://github.com/HazalRobert/WhiteWolf/releases/download/v1.3.1/SHA256SUMS.txt).
+
+## 中文更新
+
+改进 X 客户端连接时的根容器兼容性及延迟挂载处理，不修改现有账号身份核验和取关安全约束。自动化验证在隔离浏览器与合成数据环境完成，真实 X 账号尚未验证。
+
+---
+
 # WhiteWolf 1.3 — 2026-10-24
 
 Released for Windows and Mac Chrome. `downloads/WhiteWolf-1.3-Windows-Chrome.zip` and `downloads/WhiteWolf-1.3-Mac-Chrome.zip` contain the same extension files and differ only in the included installation guide. Manifest version `1.3`; package version `1.3.0`.
