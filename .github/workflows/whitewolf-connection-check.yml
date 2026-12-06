@@ -1,0 +1,40 @@
+name: WhiteWolf connection fix verification
+
+on:
+  push:
+    branches:
+      - fix/x-react-root-discovery-20261206
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned dependencies
+        run: |
+          npm install --global pnpm@11.25.0
+          pnpm install --frozen-lockfile
+      - name: Type check and unit tests
+        run: |
+          pnpm check
+          pnpm test
+      - name: Production build
+        run: pnpm build
+      - name: Isolated Chrome checks
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          xvfb-run -a pnpm test:browser
+          xvfb-run -a node scripts/react-root-check.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WhiteWolf-verified-build
+          path: dist/
+          if-no-files-found: error
