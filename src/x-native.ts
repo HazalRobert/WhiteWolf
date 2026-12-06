@@ -54,13 +54,46 @@ export function getXContext(actorId:string):XContext {
   try {
     if(!/^[1-9][0-9]{0,19}$/.test(actorId))return fail();
     stage='root';
-    const root=document.getElementById('react-root');
-    if(!root)return fail();
+    // Prefer the historical X container, then known alternate app roots. A missing
+    // ID is not proof that the signed-in page has no mounted React client.
+    const primary=document.getElementById('react-root');
+    const containers:Element[]=primary?[primary]:[];
+    for(const id of ['root','app','__next']){
+      const node=document.getElementById(id);
+      if(node&&!containers.includes(node))containers.push(node);
+    }
     stage='rootMarker';
     const markers:unknown[]=[];
-    for(const key of Object.keys(root))if(/^__react(?:Container|Fiber)\$/.test(key))markers.push((root as unknown as Record<string,unknown>)[key]);
+    const collect=(node:Element,containerOnly:boolean):void=>{
+      for(const key of Object.keys(node)){
+        if(!(containerOnly?/^__reactContainer\$/:/^__react(?:Container|Fiber)\$/).test(key))continue;
+        const marker=(node as unknown as Record<string,unknown>)[key];
+        if(!markers.includes(marker))markers.push(marker);
+      }
+    };
+    // Preserve the original canonical-root path. On alternate paths, accept
+    // only actual React container markers and collect all discovered roots,
+    // so the existing distinct-store check can reject ambiguous contexts.
+    if(primary)collect(primary,false);
+    if(!markers.length){
+      for(const node of containers)if(node!==primary)collect(node,true);
+      if(document.body){
+        const maxDomNodes=128,maxDepth=4;
+        const queue:{node:Element;depth:number}[]=[{node:document.body,depth:0}];
+        for(let cursor=0;cursor<queue.length;cursor++){
+          const {node,depth}=queue[cursor];
+          collect(node,true);
+          if(depth<maxDepth)for(const child of node.children){
+            if(queue.length>=maxDomNodes)break;
+            queue.push({node:child,depth:depth+1});
+          }
+        }
+      }
+    }
+    if(!markers.length){
+      stage=containers.length?'rootMarker':'root';return fail();
+    }
     counts.rootMarkers=markers.length;
-    if(!markers.length)return fail();
     // React keeps the original HostRoot marker on the DOM container. Its FiberRoot.current
     // points to the committed tree; pendingProps can belong to an uncommitted transition.
     const committed=(marker:unknown):unknown=>{const value=object(marker);return object(object(value?.stateNode)?.current)??object(value?.current)??value;};

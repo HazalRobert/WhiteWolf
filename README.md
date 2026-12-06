@@ -6,7 +6,11 @@
 
 WhiteWolf is a free, open-source Chrome extension for reviewing the X accounts you follow and identifying accounts that do not follow you back. It provides manual and automatic unfollow workflows, an account-specific whitelist, and a local activity log.
 
-Version: **1.3**. License: **MIT**. Chrome Web Store submission is being prepared; this repository does not claim an approved or published store listing. WhiteWolf is an independent project and is not affiliated with or endorsed by X or Google.
+Version: **1.3.1**. License: **MIT**. Chrome Web Store submission is being prepared; this repository does not claim an approved or published store listing. WhiteWolf is an independent project and is not affiliated with or endorsed by X or Google.
+
+### What's new in 1.3.1
+
+- Fix connection setup when X's React root has a different ID or mounts late. Account identity and write-safety checks are unchanged. See [release notes](CHANGELOG.md). Real X accounts were not used in the automated verification.
 
 ### What's new in 1.3
 
@@ -32,8 +36,8 @@ A scan checkpoint lasts only while the control page remains open. Closing or ref
 
 ### Download and install (Windows and Mac Chrome)
 
-- [**Download WhiteWolf 1.3 for Windows Chrome (ZIP)**](downloads/WhiteWolf-1.3-Windows-Chrome.zip?raw=true)
-- [**Download WhiteWolf 1.3 for Mac Chrome (ZIP)**](downloads/WhiteWolf-1.3-Mac-Chrome.zip?raw=true)
+- [**Download WhiteWolf 1.3.1 for Windows Chrome (ZIP)**](https://github.com/HazalRobert/WhiteWolf/releases/download/v1.3.1/WhiteWolf-1.3.1-Windows-Chrome.zip)
+- [**Download WhiteWolf 1.3.1 for Mac Chrome (ZIP)**](https://github.com/HazalRobert/WhiteWolf/releases/download/v1.3.1/WhiteWolf-1.3.1-Mac-Chrome.zip)
 
 Both packages are already built and contain the same extension files; only the included installation guide differs. Ordinary users do not need Node.js, pnpm or a source build.
 
@@ -60,7 +64,7 @@ npx pnpm test
 
 Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the generated `dist` directory. Chrome 120 or later is required by the manifest. The `dist` folder is the installable extension; the repository root is the source project.
 
-For an existing unpacked installation, preserve its path and extension identity when replacing the build, close its old control page, reload it in Chrome's extension manager, and verify version 1.3. A separately loaded directory or future Web Store installation may have a different extension identity and separate storage.
+For an existing unpacked installation, preserve its path and extension identity when replacing the build, close its old control page, reload it in Chrome's extension manager, and verify version 1.3.1. A separately loaded directory or future Web Store installation may have a different extension identity and separate storage.
 
 ### Development and verification
 
@@ -104,7 +108,11 @@ Report bugs and privacy questions at [GitHub Issues](https://github.com/HazalRob
 
 WhiteWolf 是一款免费、开源的 Chrome 扩展，用于查看你在 X 上关注的账号，识别没有回关你的账号，并通过手动确认或自动队列处理取消关注。支持按账号保存白名单及本地操作记录。
 
-当前版本为 **1.3**，采用 **MIT 许可证**。Chrome 应用商店提交正在准备中；本仓库不表示已通过审核或正式上架。WhiteWolf 是独立项目，与 X、Google 无官方关联，也未经其背书。
+当前版本为 **1.3.1**，采用 **MIT 许可证**。Chrome 应用商店提交正在准备中；本仓库不表示已通过审核或正式上架。WhiteWolf 是独立项目，与 X、Google 无官方关联，也未经其背书。
+
+### 1.3.1 更新
+
+- 改进 X 网页 React 根容器的识别和初始化等待，保持账号核验与操作安全机制不变。自动化验证使用隔离测试环境，不代表真实 X 网页已实测通过。
 
 ### 1.3 更新
 
@@ -130,8 +138,8 @@ WhiteWolf 是一款免费、开源的 Chrome 扩展，用于查看你在 X 上�
 
 ### Windows / Mac Chrome 直接下载安装
 
-- [**下载 WhiteWolf 1.3 Windows Chrome 安装包（ZIP）**](downloads/WhiteWolf-1.3-Windows-Chrome.zip?raw=true)
-- [**下载 WhiteWolf 1.3 Mac Chrome 安装包（ZIP）**](downloads/WhiteWolf-1.3-Mac-Chrome.zip?raw=true)
+- [**下载 WhiteWolf 1.3.1 Windows Chrome 安装包（ZIP）**](https://github.com/HazalRobert/WhiteWolf/releases/download/v1.3.1/WhiteWolf-1.3.1-Windows-Chrome.zip)
+- [**下载 WhiteWolf 1.3.1 Mac Chrome 安装包（ZIP）**](https://github.com/HazalRobert/WhiteWolf/releases/download/v1.3.1/WhiteWolf-1.3.1-Mac-Chrome.zip)
 
 两个安装包已构建完成，其中的扩展文件完全相同，只有附带的安装说明不同；无需安装 Node.js 或自行编译。
 
@@ -150,7 +158,7 @@ WhiteWolf 是一款免费、开源的 Chrome 扩展，用于查看你在 X 上�
 
 打开 `chrome://extensions`，开启开发者模式，点击“加载已解压的扩展程序”，选择构建生成的 `dist` 文件夹。清单要求 Chrome 120 或更新版本。仓库根目录是源码，`dist` 才是可安装扩展。
 
-已有解压安装应保留原加载路径及扩展身份，替换构建后关闭旧控制页面，在扩展管理页重新加载并确认版本 1.3。另行加载目录或以后从商店安装，可能产生不同扩展身份及独立存储。
+已有解压安装应保留原加载路径及扩展身份，替换构建后关闭旧控制页面，在扩展管理页重新加载并确认版本 1.3.1。另行加载目录或以后从商店安装，可能产生不同扩展身份及独立存储。
 
 `npx pnpm dev` 启动本地合成数据演示。浏览器验证需先运行 `npx playwright install chromium`；具体命令见英文部分。可通过 `BROWSER_EXECUTABLE` 指定兼容浏览器。`node scripts/whitewolf-icons.mjs` 会根据 `src/brand-mark.ts`（控制窗口标题使用的同一图形）重新生成 `public/icons`；图标检查在 PNG 与该图形不一致时失败。历史图标对比需显式提供 `OLD_ICON_DIR`，未提供时会明确跳过该项。旧版解析器与分页对比还需要历史源码/构建及单独下载的固定公开样本，并非普通单元测试的前置条件。
 

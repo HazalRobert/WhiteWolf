@@ -1,4 +1,4 @@
-// WhiteWolf 1.3 stability scenarios in an isolated MV3 browser with synthetic X responses only.
+// WhiteWolf 1.3.1 stability scenarios in an isolated MV3 browser with synthetic X responses only.
 // No real account, cookie, X request or relationship change is involved.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -8,10 +8,10 @@ import { fixtureCursor, installXFixture } from './x-fixture.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const root = process.cwd(), dist = path.join(root, 'dist'), output = path.join(root, 'qa/stability-1.3');
+const root = process.cwd(), dist = path.join(root, 'dist'), output = path.join(root, 'qa/stability-1.3.1');
 const executablePath = process.env.BROWSER_EXECUTABLE || chromium.executablePath();
 const manifest = JSON.parse(await readFile(path.join(dist, 'manifest.json'), 'utf8'));
-assert.equal(manifest.version, '1.3', 'Build v1.3 before running this script.');
+assert.equal(manifest.version, '1.3.1', 'Build v1.3.1 before running this script.');
 const report = { at: new Date().toISOString(), scope: 'Built extension, real MV3 worker and page adapter against intercepted synthetic X responses; no real account or network.', tests: [], screenshots: [], errors: [] };
 await mkdir(output, { recursive: true });
 

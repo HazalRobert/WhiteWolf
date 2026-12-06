@@ -33,7 +33,7 @@ function harness(now:()=>number=()=>0){
     return Array.prototype.push.apply(this,values);
   };
   const window:Record<string,unknown>={webpackChunk_twitter_responsive_web:chunks};
-  const document={getElementById:()=>root};
+  const document={getElementById:(_id:string):unknown=>root};
   const moduleValue={exports:{} as typeof Native};
   runInNewContext(compiled,{module:moduleValue,exports:moduleValue.exports,window,document,crypto:{randomUUID:()=> 'fixture'},performance:{now}});
   return {native:moduleValue.exports,document,window,store,state,fiber,http,features,service,runtime,chunks,
@@ -89,6 +89,37 @@ test('actor, root, and missing marker failures have distinct stages and zero sen
   h=harness();h.setRoot({});failure(h,'rootMarker');
   h=harness();h.document.getElementById=()=>{throw new Error(secret);};failure(h,'root');
   h=harness();h.setRoot(new Proxy({},{ownKeys(){throw new Error(secret);}}));failure(h,'rootMarker');
+});
+
+test('renamed React root IDs still provide the current native client',()=>{
+  const h=harness(),renamed={__reactContainer$alternate:{current:h.fiber}};
+  h.setRoot(null);
+  h.document.getElementById=(id:string)=>id==='root'?renamed:null;
+  assert.equal(h.native.getXContext(actorId).http,h.http);
+  assert.deepEqual(h.counts(),{nativeCalls:0,thunkCalls:1});
+});
+
+test('an opaque shallow React container is found, but unrelated descendant fibers are never roots',()=>{
+  const h=harness(),container={__reactContainer$opaque:{current:h.fiber},children:[]};
+  h.setRoot(null);
+  h.document.getElementById=()=>null;
+  Object.assign(h.document,{body:{children:[{children:[container]}]}});
+  assert.equal(h.native.getXContext(actorId).http,h.http);
+  assert.deepEqual(h.counts(),{nativeCalls:0,thunkCalls:1});
+  const other=harness();
+  other.setRoot(null);
+  other.document.getElementById=()=>null;
+  Object.assign(other.document,{body:{children:[{__reactFiber$descendant:other.fiber,children:[]}]}});
+  failure(other,'root');
+});
+
+test('conflicting alternative React containers fail before obtaining an API service',()=>{
+  const h=harness(),first={__reactContainer$first:{current:h.fiber}};
+  const second={__reactContainer$second:{current:{memoizedProps:{store:{getState:()=>h.state,dispatch:h.store.dispatch}}}}};
+  h.document.getElementById=(id:string)=>id==='root'?first:id==='app'?second:null;
+  const {diagnostic}=failure(h,'storeSelection');
+  assert.match(diagnostic,/rootMarkers=2; visited=2; stores=2; matchedActor=2; queryFound=0$/);
+  assert.equal(h.counts().thunkCalls,0);
 });
 
 test('fiber exceptions are replaced with fixed errors without reading their messages or causes',()=>{

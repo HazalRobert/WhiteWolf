@@ -148,7 +148,21 @@ export function xPageRuntime(input: RuntimeInput): RuntimeResult | Promise<Runti
       guard();
       if (!cookie('ct0')) return fail('AUTH','The signed-in X session has no CSRF cookie.');
       if(operation.kind==='connect'&&lease){
-        try{lease.context=getXContext(expectedActor);}catch(error){return fail('API_UNAVAILABLE',`X client connection failed. Diagnostic: ${nativeDiagnostic(error)??'stage=contextUnknown'}.`);}
+        // MAIN-world injection may race X's React mount. Retry only when the
+        // root/container marker is not ready; never retry ambiguous stores,
+        // mismatched actors, API service failures, or any network request.
+        for(let attempt=0;attempt<12;attempt++){
+          guard();
+          try{lease.context=getXContext(expectedActor);break;}
+          catch(error){
+            const diagnostic=nativeDiagnostic(error);
+            if(diagnostic&&/^stage=(?:root|rootMarker);/.test(diagnostic)&&attempt<11){
+              await new Promise<void>(resolve=>setTimeout(resolve,200));
+              continue;
+            }
+            return fail('API_UNAVAILABLE',`X client connection failed. Diagnostic: ${diagnostic??'stage=contextUnknown'}.`);
+          }
+        }
       }
       const context=lease?.context;
       if(!context)return fail('API_UNAVAILABLE','The current X web client is unavailable. Refresh the X page and reconnect.');

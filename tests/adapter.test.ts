@@ -55,7 +55,7 @@ test('whitelists use actor and immutable ID; unresolved handles match case-insen
 
 type FilterMode = 'normal' | 'double' | 'doublePost' | 'dedupe' | 'latequeue' | 'lateAfterReturn' | 'badCsrf' | 'badDelegate' | 'throwSpoofed';
 type MockOptions = { followsBack?: boolean; lookupMissingBoolean?: boolean; status?: number; failAfterWrite?: boolean;
-  missingNative?: boolean; viewerId?: string; filterMode?: FilterMode; nonJson?: boolean;
+  missingNative?: boolean; delayedRoot?: boolean; renamedRoot?: boolean; viewerId?: string; filterMode?: FilterMode; nonJson?: boolean;
   rateLimitReset?: string; viewerLegacy?: Record<string, unknown>; screenNameBody?: unknown };
 type RecordedRequest = { url: URL; method: string; headers: Headers; body: string | null };
 
@@ -64,9 +64,9 @@ function mockPage(options: MockOptions = {}) {
   const writes: { action: 'unfollow' | 'follow'; targetId: string }[] = [];
   const following = new Map([['2', true], ['3', false]]);
   let filterMode: FilterMode = options.filterMode ?? 'normal';
-  let actorId = '1', nonce = 0;
+  let actorId = '1', nonce = 0, rootReady = !options.delayedRoot;
   const doc = { cookie: 'twid=u%3D1; ct0=synthetic-csrf',
-    getElementById: (id: string) => id === 'react-root' && !options.missingNative ? reactRoot : null };
+    getElementById: (id: string) => id === (options.renamedRoot ? 'root' : 'react-root') && !options.missingNative && rootReady ? reactRoot : null };
   const modernUser = (id: string, handle = id === '3' ? 'MagicalStocker' : `user${id}`) => ({
     __typename: 'User', rest_id: id, core: { name: `Synthetic User ${id}`, screen_name: handle },
     relationship_perspectives: { following: following.get(id) ?? false, ...(options.lookupMissingBoolean ? {} : { followed_by: options.followsBack ?? false }) },
@@ -117,7 +117,7 @@ function mockPage(options: MockOptions = {}) {
     dispatch: (thunk: (dispatch: unknown, getState: unknown, extra: unknown) => unknown) => thunk(undefined, store.getState, {
       api: { apiClient: { client: nativeHttp, featureSwitches: { getValueWithoutScribeImpression: (_key: string) => false } } } }),
   };
-  const reactRoot = { __reactFiber$synthetic: { memoizedProps: { store } } };
+  const reactRoot = { __reactContainer$synthetic: { current: { memoizedProps: { store } } } };
   // Discovery accepts complete literal-only metadata factories, without invoking them.
   function viewerMetadata(e: { exports: unknown }) { e.exports = { queryId: "syntheticViewer01", operationName: "Viewer", operationType: "query", metadata: { featureSwitches: ["synthetic_feature"], fieldToggles: [] } }; }
   function followingMetadata(e: { exports: unknown }) { e.exports = { queryId: "syntheticFollowing01", operationName: "Following", operationType: "query", metadata: { featureSwitches: ["synthetic_feature"], fieldToggles: [] } }; }
@@ -187,6 +187,7 @@ function mockPage(options: MockOptions = {}) {
   return { run, runtime, requests, doc, writes: () => writes.length, writeRecords: () => writes,
     setFollowing: (value: boolean, id = '2') => { following.set(id, value); },
     setActor: (value: string) => { actorId = value; doc.cookie = `twid=u%3D${value}; ct0=synthetic-csrf`; },
+    mountRoot: () => { rootReady = true; },
     setFilterMode: (mode: FilterMode) => { filterMode = mode; },
     waitForQueue: async () => {
       let timer: ReturnType<typeof setTimeout> | undefined;
@@ -318,6 +319,32 @@ test('missing native X context fails before any fetch', async () => {
   if (!result.ok) { assert.match(result.error, /^API_UNAVAILABLE:/); assert.match(result.error, /stage=root;/); assert.doesNotMatch(result.error, /synthetic-csrf|synthetic-native-token/); }
   assert.equal(page.requests.length, 0);
 });
+test('connect accepts an alternate X React root ID without modifying requests',async()=>{
+  const page=mockPage({renamedRoot:true}),result=await page.run({kind:'connect'});
+  assert.equal(result.ok,true,JSON.stringify(result));
+  assert.equal(page.requests.length,1);assert.equal(page.writes(),0);
+});
+
+test('connect waits for an X React mount instead of failing at stage=root',async()=>{
+  const page=mockPage({delayedRoot:true}),pending=page.run({kind:'connect'});
+  assert.equal(page.requests.length,0);
+  await new Promise<void>(resolve=>setTimeout(resolve,25));
+  page.mountRoot();
+  const result=await pending;
+  assert.equal(result.ok,true,JSON.stringify(result));
+  assert.equal(page.requests.length,1);assert.equal(page.writes(),0);
+});
+
+test('an actor change during delayed root discovery stops before any request',async()=>{
+  const page=mockPage({delayedRoot:true}),pending=page.run({kind:'connect'});
+  page.setActor('9');
+  page.mountRoot();
+  const result=await pending;
+  assert.equal(result.ok,false);
+  if(!result.ok)assert.match(result.error,/^ACCOUNT_CHANGED:/);
+  assert.equal(page.requests.length,0);assert.equal(page.writes(),0);
+});
+
 test('lost verification after a write is UNCERTAIN and is not retried', async () => {
   const page = mockPage({ failAfterWrite: true }), proofId = await prepare(page);
   const result = await page.run({ kind: 'unfollow', actorId: '1', targetId: '2', proofId });

@@ -1,0 +1,76 @@
+name: WhiteWolf connection fix verification
+
+on:
+  push:
+    branches:
+      - fix/x-react-root-discovery-20261206
+      - main
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/whitewolf-connection-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned dependencies
+        run: |
+          npm install --global pnpm@11.25.0
+          pnpm install --frozen-lockfile
+      - name: Type check and unit tests
+        run: |
+          pnpm check
+          pnpm test
+      - name: Production build
+        run: pnpm build
+      - name: Isolated Chrome checks
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          xvfb-run -a pnpm test:browser
+          xvfb-run -a node scripts/react-root-check.mjs
+      - name: Package verified Windows and Mac builds
+        run: |
+          node scripts/package-release.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WhiteWolf-1.3.1-packages
+          path: release/
+          if-no-files-found: error
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: WhiteWolf-1.3.1-packages
+          path: release
+      - name: Publish verified 1.3.1 packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if gh release view v1.3.1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v1.3.1 is already published; existing release will not be overwritten."
+            exit 0
+          fi
+          (cd release && sha256sum -c SHA256SUMS.txt)
+          gh release create v1.3.1 release/WhiteWolf-1.3.1-Windows-Chrome.zip release/WhiteWolf-1.3.1-Mac-Chrome.zip release/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "WhiteWolf 1.3.1" --notes "Connection compatibility update: alternate React container discovery and bounded wait for delayed mounting. Type checks, unit tests, production build and isolated Chrome checks passed. Real X login and live relationship operations have not been verified in this release. Download the matching Windows or Mac ZIP, extract it, and load the folder containing manifest.json in Chrome. Existing unpacked installations should keep their original folder path and reload the extension."
