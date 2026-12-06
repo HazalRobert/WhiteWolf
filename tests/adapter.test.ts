@@ -117,7 +117,7 @@ function mockPage(options: MockOptions = {}) {
     dispatch: (thunk: (dispatch: unknown, getState: unknown, extra: unknown) => unknown) => thunk(undefined, store.getState, {
       api: { apiClient: { client: nativeHttp, featureSwitches: { getValueWithoutScribeImpression: (_key: string) => false } } } }),
   };
-  const reactRoot = { __reactFiber$synthetic: { memoizedProps: { store } } };
+  const reactRoot = { __reactContainer$synthetic: { current: { memoizedProps: { store } } } };
   // Discovery accepts complete literal-only metadata factories, without invoking them.
   function viewerMetadata(e: { exports: unknown }) { e.exports = { queryId: "syntheticViewer01", operationName: "Viewer", operationType: "query", metadata: { featureSwitches: ["synthetic_feature"], fieldToggles: [] } }; }
   function followingMetadata(e: { exports: unknown }) { e.exports = { queryId: "syntheticFollowing01", operationName: "Following", operationType: "query", metadata: { featureSwitches: ["synthetic_feature"], fieldToggles: [] } }; }
@@ -333,6 +333,16 @@ test('connect waits for an X React mount instead of failing at stage=root',async
   const result=await pending;
   assert.equal(result.ok,true,JSON.stringify(result));
   assert.equal(page.requests.length,1);assert.equal(page.writes(),0);
+});
+
+test('an actor change during delayed root discovery stops before any request',async()=>{
+  const page=mockPage({delayedRoot:true}),pending=page.run({kind:'connect'});
+  page.setActor('9');
+  page.mountRoot();
+  const result=await pending;
+  assert.equal(result.ok,false);
+  if(!result.ok)assert.match(result.error,/^ACCOUNT_CHANGED:/);
+  assert.equal(page.requests.length,0);assert.equal(page.writes(),0);
 });
 
 test('lost verification after a write is UNCERTAIN and is not retried', async () => {
