@@ -113,6 +113,15 @@ test('an opaque shallow React container is found, but unrelated descendant fiber
   failure(other,'root');
 });
 
+test('conflicting alternative React containers fail before obtaining an API service',()=>{
+  const h=harness(),first={__reactContainer$first:{current:h.fiber}};
+  const second={__reactContainer$second:{current:{memoizedProps:{store:{getState:()=>h.state,dispatch:h.store.dispatch}}}}};
+  h.document.getElementById=(id:string)=>id==='root'?first:id==='app'?second:null;
+  const {diagnostic}=failure(h,'storeSelection');
+  assert.match(diagnostic,/rootMarkers=2; visited=2; stores=2; matchedActor=2; queryFound=0$/);
+  assert.equal(h.counts().thunkCalls,0);
+});
+
 test('fiber exceptions are replaced with fixed errors without reading their messages or causes',()=>{
   const h=harness();
   Object.defineProperty(h.fiber,'memoizedProps',{get(){throw new Proxy({},{get(){throw new Error('Untrusted error property was read');}});}});
