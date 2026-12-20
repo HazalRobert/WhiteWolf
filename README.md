@@ -4,9 +4,11 @@
 
 ## English
 
-WhiteWolf is a free, open-source Chrome extension for reviewing the X accounts you follow and identifying accounts that do not follow you back. It provides manual and automatic unfollow workflows, an account-specific whitelist, and a local activity log.
+WhiteWolf is a free, source-available Chrome extension for reviewing the X accounts you follow and identifying accounts that do not follow you back. It provides manual and automatic unfollow workflows, an account-specific whitelist, and a local activity log.
 
-Version: **1.3.1**. License: **MIT**. Chrome Web Store submission is being prepared; this repository does not claim an approved or published store listing. WhiteWolf is an independent project and is not affiliated with or endorsed by X or Google.
+This revision of WhiteWolf uses [**MITNC-1.0 (MIT + NO CLAUDE)**](LICENSE). Section 2 excludes Anthropic and other specified parties. The published **v1.3.1** release retains its [MIT license](https://github.com/HazalRobert/WhiteWolf/blob/v1.3.1/LICENSE).
+
+Chrome Web Store submission is being prepared; this repository does not claim an approved or published store listing. WhiteWolf is an independent project and is not affiliated with or endorsed by X or Google.
 
 ### What's new in 1.3.1
 
@@ -98,17 +100,19 @@ Required permissions are `activeTab`, `scripting` and `storage`. The optional `h
 - `src/`: React interface, local storage, scan/processing engine, X adapter and theme handling.
 - `public/`: Manifest V3, icons and bundled theme artwork.
 - `tests/`, `scripts/`: unit tests, synthetic browser fixtures and verification tools.
-- [LICENSE](LICENSE): project MIT license.
-- [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt): retained dependency licenses.
+- [LICENSE](LICENSE) covers WhiteWolf’s own code under MITNC-1.0.
+- [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) lists the original licenses that continue to apply to dependencies.
 - [ASSET-PROVENANCE.txt](ASSET-PROVENANCE.txt): artwork origins and generation notes.
 
 Report bugs and privacy questions at [GitHub Issues](https://github.com/HazalRobert/WhiteWolf/issues). Avoid posting passwords, cookies, tokens or private account exports. The package is marked `private: true` to prevent accidental npm publication; the source repository is public.
 
 ## 简体中文
 
-WhiteWolf 是一款免费、开源的 Chrome 扩展，用于查看你在 X 上关注的账号，识别没有回关你的账号，并通过手动确认或自动队列处理取消关注。支持按账号保存白名单及本地操作记录。
+WhiteWolf 是一款免费且源代码公开的 Chrome 扩展，用于查看你在 X 上关注的账号，识别没有回关你的账号，并通过手动确认或自动队列处理取消关注。支持按账号保存白名单及本地操作记录。
 
-当前版本为 **1.3.1**，采用 **MIT 许可证**。Chrome 应用商店提交正在准备中；本仓库不表示已通过审核或正式上架。WhiteWolf 是独立项目，与 X、Google 无官方关联，也未经其背书。
+当前仓库中的 WhiteWolf 源码采用 [**MITNC-1.0（MIT + NO CLAUDE）**](LICENSE)。第 2 条将 Anthropic 等指定主体排除在授权范围之外。已发布的 **v1.3.1** 仍适用原 [MIT 许可证](https://github.com/HazalRobert/WhiteWolf/blob/v1.3.1/LICENSE)。
+
+Chrome 应用商店提交正在准备中；本仓库不表示已通过审核或正式上架。WhiteWolf 是独立项目，与 X、Google 无官方关联，也未经其背书。
 
 ### 1.3.1 更新
 
@@ -170,4 +174,4 @@ WhiteWolf 是一款免费、开源的 Chrome 扩展，用于查看你在 X 上�
 
 必需权限为 `activeTab`、`scripting`、`storage`；可选 `https://x.com/*` 权限仅在需要时通过明确的连接操作申请。没有必需的全站主机权限，也没有声明 `cookies`、`tabs`、`webRequest`、`debugger` 权限。
 
-问题与隐私联系：[GitHub Issues](https://github.com/HazalRobert/WhiteWolf/issues)。项目许可见 [LICENSE](LICENSE)，依赖许可原文见 [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)，素材来源见 [ASSET-PROVENANCE.txt](ASSET-PROVENANCE.txt)。`package.json` 保留 `private: true` 是为了防止误发布 npm，不影响公开源码。
+问题与隐私联系：[GitHub Issues](https://github.com/HazalRobert/WhiteWolf/issues)。WhiteWolf 自有代码的许可见 [LICENSE](LICENSE)，第三方依赖仍适用各自的[原始许可](THIRD_PARTY_NOTICES.txt)，素材来源见 [ASSET-PROVENANCE.txt](ASSET-PROVENANCE.txt)。`package.json` 保留 `private: true` 是为了防止误发布 npm，仓库源码仍然公开。
